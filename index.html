@@ -9,7 +9,9 @@
     :root{--ink:#182335;--muted:#718096;--line:#e6eaf0;--paper:#fff;--canvas:#f5f7fb;--blue:#315efb;--blue-dark:#2348cf;--blue-soft:#eef2ff;--green:#18866a;--green-soft:#e9f7f2;--amber:#a65b0b;--amber-soft:#fff4e5;--red:#bd3f4b;--shadow:0 12px 36px rgba(26,39,67,.07);--radius:20px}
     *{box-sizing:border-box}
     body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
-    button,input,select{font:inherit}
+    button,input,select,textarea{font:inherit}
+    input,select,textarea{color:#000!important;background-color:#fff!important;color-scheme:light;caret-color:#000}
+    input::placeholder,textarea::placeholder{color:#667085!important;opacity:1}
     button{cursor:pointer}
     .app-shell{max-width:1180px;margin:0 auto;padding:24px 28px 56px}
     .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
@@ -98,10 +100,8 @@
     .close{border:0;background:#f2f4f7;color:#667085;width:32px;height:32px;border-radius:10px;font-size:18px}
     .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#17243c;color:#fff;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:20;font-size:13px}
     .toast.show{opacity:1;transform:translate(-50%,0)}
-    .admin-box{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
-    .admin-label{display:inline-block;color:#76511b;background:#fff4df;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:800;margin-bottom:7px}
     .muted-small{font-size:11px;color:#98a2b3}
-    @media(max-width:760px){.app-shell{padding:18px 15px 38px}.topbar{align-items:flex-start}.sync-label{display:none}.nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.nav button{padding:10px 4px;font-size:12px}.hero{display:block}.week-pill{display:inline-block;margin-top:14px}.stats{grid-template-columns:1fr;gap:10px}.stat-card{padding:16px 18px}.stat-value{font-size:27px;margin:9px 0 2px}.dashboard-grid,.two-col{grid-template-columns:1fr}.notice{font-size:12px}.notice strong{white-space:normal}}
+    @media(max-width:760px){.app-shell{padding:18px 15px 38px}.topbar{align-items:flex-start}.sync-label{display:none}.nav{width:100%;display:grid;grid-template-columns:repeat(5,1fr)}.nav button{padding:10px 4px;font-size:12px}.hero{display:block}.week-pill{display:inline-block;margin-top:14px}.stats{grid-template-columns:1fr;gap:10px}.stat-card{padding:16px 18px}.stat-value{font-size:27px;margin:9px 0 2px}.dashboard-grid,.two-col{grid-template-columns:1fr}.notice{font-size:12px}.notice strong{white-space:normal}}
     @media(max-width:430px){.brand-caption{display:none}.brand-name{font-size:15px}.brand-mark{width:40px;height:40px}.topbar{gap:8px}.top-actions .btn{padding:10px 11px;font-size:12px}.form-row{grid-template-columns:1fr}}
   </style>
 </head>
@@ -113,16 +113,17 @@
         <div><div class="brand-name">同盟戰功兌換中心</div><div class="brand-caption">Alliance Reward Exchange</div></div>
       </div>
       <div class="top-actions">
-        <span class="sync-label" id="syncLabel">尚未載入本週 CSV</span>
+        <span class="sync-label" id="syncLabel">本週資料尚未連線</span>
         <button class="btn btn-primary" id="openAccount">選擇角色</button>
       </div>
     </header>
 
-    <div class="notice"><strong>原型提醒</strong><span>目前這是前端介面示範。PIN、兌換資格、罰款和坐標尚未連接 Firebase，不能作為正式兌換系統使用。</span></div>
+    <div class="notice"><strong>建置中</strong><span>目前角色資料、PIN 驗證與兌換尚未開放；請勿以本頁畫面作為已完成登記的確認。</span></div>
 
     <nav class="nav" aria-label="主要導覽">
       <button class="active" data-page="home">首頁</button>
       <button data-page="redeem">去兌換</button>
+      <button data-page="cancel">取消申請</button>
       <button data-page="coordinates">查詢坐標</button>
       <button data-page="history">歷史紀錄</button>
     </nav>
@@ -136,7 +137,7 @@
 
         <div class="stats">
           <article class="stat-card"><div class="stat-top"><span>當前戰功量</span><span class="stat-icon">⚔</span></div><div class="stat-value" id="homeScore">—</div><div class="stat-foot">來源：CSV「戰功本週」</div></article>
-          <article class="stat-card"><div class="stat-top"><span>本週兌換額度</span><span class="stat-icon">✦</span></div><div class="stat-value" id="homeQuota">待設定</div><div class="stat-foot">需先確認戰功如何換算額度</div></article>
+          <article class="stat-card"><div class="stat-top"><span>本週兌換上限</span><span class="stat-icon">✦</span></div><div class="stat-value" id="homeQuota">最多 2 個</div><div class="stat-foot">9／10 級可自行搭配，需達到所選等級門檻</div></article>
           <article class="stat-card"><div class="stat-top"><span>未繳罰款量</span><span class="stat-icon">＄</span></div><div class="stat-value" id="homeFine">—</div><div class="stat-foot">以 CSV「捐獻總量」增加量抵扣</div></article>
         </div>
 
@@ -146,7 +147,7 @@
             <div class="rules-list">
               <div class="rule"><span class="rule-check">✓</span><span>PIN 請在遊戲內找 <b>煙雨丨破寒</b> 拿；PIN 綁定遊戲帳號，一個帳號一組。</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>有未繳罰款時不能兌換；罰款由管理員輸入，系統以「捐獻總量」增加量判斷繳納進度。</span></div>
-              <div class="rule"><span class="rule-check">✓</span><span>本週額度依「戰功本週」計算，未使用額度不累積到下週。</span></div>
+              <div class="rule"><span class="rule-check">✓</span><span id="seasonRuleText">本季門檻：9 級需 100,000 戰功／塊；10 級需 200,000 戰功／塊。每週最多兌換 2 個，可自行搭配等級；未使用額度不累積到下週。</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>每個坐標只能成功兌換一次；兌換完成後會留下可查詢的歷史紀錄。</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>週日 11:55 更新最後一份資料；台灣時間 12:00 本週兌換截止。</span></div>
             </div>
@@ -164,26 +165,10 @@
           </section>
         </div>
 
-        <section class="panel section-gap">
-          <div class="panel-head"><div><h2>資料更新</h2><div class="panel-sub">管理員每日手動上傳最新 CSV；此原型在瀏覽器本機讀取。</div></div><span class="admin-label">管理員操作原型</span></div>
-          <div class="form-row">
-            <div class="field"><label for="csvFile">匯入本週 CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><span class="hint">讀取「成員」、「戰功本週」和「捐獻總量」；不會上傳到伺服器。</span></div>
-            <div class="field"><label>帳號搜尋</label><input id="accountCount" value="尚未載入名單" readonly><span class="hint">CSV 匯入後，可搜尋角色並查看本週資料。</span></div>
-          </div>
-          <div class="admin-box">
-            <div class="admin-label">手動記錄罰款（介面示範）</div>
-            <div class="form-row">
-              <div class="field"><label for="fineAmount">罰款量</label><input id="fineAmount" type="number" min="1" step="1" placeholder="輸入管理員設定的罰款量"></div>
-              <div class="field"><label for="fineReason">違規說明</label><input id="fineReason" type="text" maxlength="100" placeholder="例如：違反同盟規則"></div>
-            </div>
-            <button class="btn btn-secondary" id="addFine">記錄到目前選取角色</button>
-            <p class="hint">正式版應限制管理員權限。此原型只存在目前瀏覽器，清除瀏覽器資料就會消失。</p>
-          </div>
-        </section>
       </section>
 
       <section class="page" id="page-redeem">
-        <div class="eyebrow">Exchange</div><h1 class="page-title">兌換獎勵</h1><p class="page-intro">選取角色並輸入 PIN，再填寫獎勵等級與地圖坐標。正式送出功能待 Firebase 後端完成。</p>
+        <div class="eyebrow">Exchange</div><h1 class="page-title">兌換獎勵</h1><p class="page-intro">選取角色並輸入 PIN，再填寫獎勵等級與地圖坐標。</p>
         <div class="two-col">
           <section class="panel">
             <div class="panel-head"><div><h2>兌換資料</h2><div class="panel-sub">同一坐標只能兌換一次</div></div></div>
@@ -195,39 +180,57 @@
               <div class="field"><label for="coordinateInput">地圖坐標</label><input id="coordinateInput" placeholder="例如：1100, 33"></div>
             </div>
             <button class="btn btn-primary" id="redeemSubmit" style="width:100%">確認兌換</button>
-            <p class="hint">前端原型不會真的驗證 PIN 或鎖定坐標；正式版需由 Firebase 後端原子檢查。</p>
+            <p class="hint">每次兌換會檢查 PIN、戰功門檻、罰款、週上限及坐標是否已被登記。</p>
           </section>
           <section class="panel">
             <div class="panel-head"><div><h2>兌換前檢查</h2><div class="panel-sub">後端正式版需要同時檢查這些條件</div></div></div>
             <div class="data-row"><span>本週戰功資格</span><strong id="redeemScoreState">待選角色</strong></div>
             <div class="data-row"><span>未繳罰款</span><strong id="redeemFineState">待選角色</strong></div>
             <div class="data-row"><span>坐標是否已被兌換</span><strong id="redeemCoordState">輸入坐標後查詢</strong></div>
-            <div class="data-row"><span>每週剩餘額度</span><strong id="redeemQuotaState">規則待設定</strong></div>
-            <div class="profile-empty section-gap">額度換算規則還沒定，因此本原型不會建立兌換紀錄。</div>
+            <div class="data-row"><span>每週剩餘額度</span><strong id="redeemQuotaState">選取角色後載入</strong></div>
+            <div class="profile-empty section-gap">每一塊獎勵分別檢查所選等級的戰功門檻。</div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-cancel">
+        <div class="eyebrow">Cancellation request</div><h1 class="page-title">取消兌換申請</h1>
+        <p class="page-intro">如果登記錯誤，請選擇該角色已登記的兌換並說明原因。申請通過前，原紀錄仍有效，坐標也不會釋出。</p>
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head"><div><h2>提出取消申請</h2><div class="panel-sub">只能申請取消目前角色自己的兌換</div></div></div>
+            <div class="field"><label for="cancelRecord">選擇要取消的兌換</label><select id="cancelRecord"><option value="">尚未載入此角色的兌換紀錄</option></select></div>
+            <div class="field"><label for="cancelReason">申請原因</label><input id="cancelReason" maxlength="200" placeholder="例如：坐標輸入錯誤，請協助取消"></div>
+            <button class="btn btn-primary" id="cancelSubmit" style="width:100%">送出取消申請</button>
+            <p class="hint">管理員核准後會留下處理紀錄；審核前原兌換仍有效，坐標不釋出。</p>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>我的申請</h2><div class="panel-sub">查看待處理、已核准或已拒絕的申請</div></div></div>
+            <div class="empty-state" id="cancelHistory"><div class="empty-icon">↻</div><strong>登入角色後查看申請</strong><span>此處會顯示目前角色的取消申請狀態。</span></div>
           </section>
         </div>
       </section>
 
       <section class="page" id="page-coordinates">
-        <div class="eyebrow">Coordinate lookup</div><h1 class="page-title">查詢坐標</h1><p class="page-intro">查詢坐標是否已有人登記。輸入坐標後，原型會在本機示範查詢；正式版可連接 Firebase。</p>
+        <div class="eyebrow">Coordinate lookup</div><h1 class="page-title">查詢坐標</h1><p class="page-intro">查詢同盟紀錄中是否已有盟友登記這個坐標。</p>
         <section class="panel">
           <div class="form-row">
             <div class="field"><label for="coordLookup">地圖坐標</label><input id="coordLookup" placeholder="例如：1100, 33"></div>
             <div class="field" style="align-self:end"><button class="btn btn-primary" id="lookupCoordinate">查詢坐標</button></div>
           </div>
-          <div id="coordinateResult" class="profile-empty">尚未查詢。注意：目前只設計查「是否已登記」；遊戲地圖上的坐標是否真的有獎勵，需要另有坐標資料清單才能驗證。</div>
+          <div id="coordinateResult" class="profile-empty">尚未查詢。此處查詢登記紀錄，不會驗證遊戲地圖上該坐標的獎勵種類。</div>
         </section>
       </section>
 
       <section class="page" id="page-history">
-        <div class="eyebrow">Redemption history</div><h1 class="page-title">歷史紀錄</h1><p class="page-intro">盟友可查看已完成的兌換紀錄。此原型尚未連接 Firebase，因此不會顯示正式資料。</p>
+        <div class="eyebrow">Redemption history</div><h1 class="page-title">歷史紀錄</h1><p class="page-intro">查看同盟兌換紀錄。</p>
         <section class="panel">
-          <div class="panel-head"><div><h2>本週兌換紀錄</h2><div class="panel-sub">帳號 · 獎勵等級 · 坐標 · 登記時間</div></div></div>
-          <div id="historyContent"><div class="empty-state"><div class="empty-icon">↻</div><strong>目前沒有連接歷史資料</strong><span>接上 Firebase 後，這裡會顯示每筆已完成的兌換。</span></div></div>
+          <div class="panel-head"><div><h2>同盟兌換紀錄</h2><div class="panel-sub">帳號 · 獎勵等級 · 坐標 · 登記時間</div></div></div>
+          <div id="historyContent"><div class="empty-state"><div class="empty-icon">↻</div><strong>載入歷史紀錄中</strong></div></div>
         </section>
       </section>
     </main>
-    <div class="footer">同盟戰功兌換中心 · UI Prototype</div>
+    <div class="footer">同盟戰功兌換中心 · 盟友頁面</div>
   </div>
 
   <div class="modal-backdrop" id="accountModal">
@@ -237,166 +240,51 @@
       <div class="selected-account" id="selectedAccountBox"><strong id="selectedAccountName">—</strong><span id="selectedAccountInfo">請輸入 PIN 繼續</span></div>
       <div class="field"><label for="accountPin">PIN</label><input id="accountPin" type="password" inputmode="numeric" placeholder="輸入該帳號的 PIN"></div>
       <button class="btn btn-primary" id="verifyAccount" style="width:100%">驗證並查看本週資料</button>
-      <p class="hint" style="margin-top:12px">原型提示：此處只示範畫面流程，任何非空 PIN 都會暫時進入；正式版不可使用這種前端驗證方式。</p>
+      <p class="hint" style="margin-top:12px">PIN 綁定遊戲帳號。驗證成功後，本分頁可查看該角色資料與申請紀錄。</p>
     </div>
   </div>
   <div class="toast" id="toast"></div>
 
-  <script>
-    const $ = (selector) => document.querySelector(selector);
-    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
-    let accounts = [];
-    let selectedAccount = null;
-    let modalAccount = null;
-    let redeemAccount = null;
-    let penalties = JSON.parse(localStorage.getItem("alliancePrototypePenalties") || "{}");
-
-    function toast(message){
-      const el = $("#toast"); el.textContent = message; el.classList.add("show");
-      setTimeout(()=>el.classList.remove("show"),2600);
-    }
-    function formatNumber(value){ return Number(value || 0).toLocaleString("en-US"); }
-    function switchPage(page){
-      $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-      $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
-    $$(".nav button").forEach(button=>button.addEventListener("click",()=>switchPage(button.dataset.page)));
-    $("#openAccount").addEventListener("click",()=>$("#accountModal").classList.add("show"));
-    $("#closeModal").addEventListener("click",()=>$("#accountModal").classList.remove("show"));
-    $("#accountModal").addEventListener("click",event=>{if(event.target.id==="accountModal")$("#accountModal").classList.remove("show")});
-
-    function parseCsv(text){
-      const rows=[]; let row=[], cell="", quoted=false;
-      for(let i=0;i<text.length;i++){
-        const c=text[i], next=text[i+1];
-        if(c==='"' && quoted && next==='"'){cell+='"';i++}
-        else if(c==='"'){quoted=!quoted}
-        else if(c==="," && !quoted){row.push(cell);cell=""}
-        else if((c==="\n" || c==="\r") && !quoted){
-          if(c==="\r" && next==="\n")i++;
-          row.push(cell);cell="";
-          if(row.some(v=>v.trim()!==""))rows.push(row);
-          row=[];
-        } else cell+=c;
-      }
-      if(cell.length || row.length){row.push(cell);if(row.some(v=>v.trim()!==""))rows.push(row)}
-      return rows;
-    }
-    function normalizeHeader(value){return value.replace(/^\uFEFF/,"").trim()}
-    $("#csvFile").addEventListener("change",async event=>{
-      const file=event.target.files[0]; if(!file)return;
-      try{
-        const text=await file.text();
-        const rows=parseCsv(text);
-        if(rows.length<2)throw new Error("找不到資料列");
-        const headers=rows[0].map(normalizeHeader);
-        const nameIndex=headers.indexOf("成員");
-        const battleIndex=headers.indexOf("戰功本週");
-        const donationIndex=headers.indexOf("捐獻總量");
-        if(nameIndex<0 || battleIndex<0 || donationIndex<0)throw new Error("CSV 必須包含「成員」、「戰功本週」、「捐獻總量」欄位");
-        const previous=new Map(accounts.map(a=>[a.name,a.donation]));
-        accounts=rows.slice(1).map(cells=>{
-          const name=(cells[nameIndex]||"").trim();
-          if(!name)return null;
-          const battle=Number((cells[battleIndex]||"0").replace(/,/g,"").trim())||0;
-          const donation=Number((cells[donationIndex]||"0").replace(/,/g,"").trim())||0;
-          const oldDonation=previous.get(name);
-          const increase=oldDonation===undefined?0:Math.max(0,donation-oldDonation);
-          if(increase>0 && penalties[name])penalties[name]=Math.max(0,penalties[name]-increase);
-          return {name,battle,donation};
-        }).filter(Boolean);
-        localStorage.setItem("alliancePrototypePenalties",JSON.stringify(penalties));
-        $("#accountCount").value=accounts.length+" 個角色已載入";
-        $("#syncLabel").textContent="CSV 已載入："+new Date().toLocaleString("zh-TW",{hour12:false});
-        toast("已在本機讀取 "+accounts.length+" 個角色");
-        renderDashboard();
-      }catch(error){toast("匯入失敗："+error.message)}
-    });
-
-    function showSuggestions(input,box,onChoose){
-      const query=input.value.trim().toLowerCase();
-      const matches=accounts.filter(a=>a.name.toLowerCase().includes(query)).slice(0,30);
-      box.innerHTML="";
-      if(!matches.length){box.innerHTML='<div class="suggestion" style="color:#98a2b3">沒有符合的角色，請先匯入 CSV</div>'}
-      else matches.forEach(account=>{
-        const item=document.createElement("div");item.className="suggestion";item.textContent=account.name;
-        item.addEventListener("click",()=>onChoose(account));box.appendChild(item);
-      });
-      box.classList.add("show");
-    }
-    $("#roleSearch").addEventListener("input",()=>showSuggestions($("#roleSearch"),$("#roleSuggestions"),account=>{
-      modalAccount=account;$("#roleSearch").value=account.name;$("#roleSuggestions").classList.remove("show");
-      $("#selectedAccountName").textContent=account.name;$("#selectedAccountInfo").textContent="本週戰功 "+formatNumber(account.battle)+" · 捐獻總量 "+formatNumber(account.donation);
-      $("#selectedAccountBox").classList.add("show");$("#accountPin").focus();
-    }));
-    $("#redeemRoleSearch").addEventListener("input",()=>showSuggestions($("#redeemRoleSearch"),$("#redeemSuggestions"),account=>{
-      redeemAccount=account;$("#redeemRoleSearch").value=account.name;$("#redeemSuggestions").classList.remove("show");
-      $("#redeemSelectedName").textContent=account.name;$("#redeemEligibilityText").textContent="請輸入此遊戲帳號的 PIN";
-      $("#redeemSelected").classList.add("show");$("#redeemScoreState").textContent=formatNumber(account.battle);
-      $("#redeemFineState").textContent=formatNumber(penalties[account.name]||0);
-    }));
-    document.addEventListener("click",event=>{
-      if(!event.target.closest(".search-wrap"))$$(".suggestions").forEach(el=>el.classList.remove("show"));
-    });
-    $("#verifyAccount").addEventListener("click",()=>{
-      if(!modalAccount){toast("請先搜尋並選擇角色");return}
-      if(!$("#accountPin").value){toast("請輸入 PIN");return}
-      selectedAccount=modalAccount;$("#accountModal").classList.remove("show");$("#accountPin").value="";
-      $("#openAccount").textContent=selectedAccount.name.length>10?selectedAccount.name.slice(0,9)+"…":selectedAccount.name;
-      renderDashboard();toast("原型模式：已切換角色，PIN 尚未連接 Firebase 驗證");
-    });
-    function renderDashboard(){
-      if(!selectedAccount){
-        $("#homeScore").textContent="—";$("#homeFine").textContent="—";$("#profileEmpty").style.display="block";$("#profileData").style.display="none";
-        $("#welcomeText").textContent="先選擇遊戲角色，查看該帳號的本週資料。";return;
-      }
-      const account=accounts.find(a=>a.name===selectedAccount.name)||selectedAccount;
-      selectedAccount=account;
-      const fine=penalties[account.name]||0;
-      $("#homeScore").textContent=formatNumber(account.battle);
-      $("#homeFine").textContent=formatNumber(fine);
-      $("#profileEmpty").style.display="none";$("#profileData").style.display="block";
-      $("#welcomeText").textContent="目前查看："+account.name+"。本週資料以最近匯入的 CSV 為準。";
-      $("#profileName").textContent=account.name;$("#profileBattle").textContent=formatNumber(account.battle);
-      $("#profileDonation").textContent=formatNumber(account.donation);$("#fineSummary").textContent=formatNumber(fine);
-      $("#profileEligibility").textContent=fine>0?"暫不可兌換：尚有罰款":"罰款已繳清（戰功額度規則待設定）";
-      $("#profileEligibility").style.color=fine>0?"#bd3f4b":"#18866a";
-      if(redeemAccount && redeemAccount.name===account.name)$("#redeemFineState").textContent=formatNumber(fine);
-    }
-    $("#addFine").addEventListener("click",()=>{
-      if(!selectedAccount){toast("先用右上角選擇角色");return}
-      const amount=Number($("#fineAmount").value);
-      if(!amount || amount<1){toast("請輸入有效的罰款量");return}
-      penalties[selectedAccount.name]=(penalties[selectedAccount.name]||0)+amount;
-      localStorage.setItem("alliancePrototypePenalties",JSON.stringify(penalties));
-      $("#fineAmount").value="";$("#fineReason").value="";
-      renderDashboard();toast("已在本機原型記錄罰款");
-    });
-    function normalizeCoordinate(value){return value.replace(/\s+/g,"").replace(/[，]/g,",")}
-    $("#lookupCoordinate").addEventListener("click",()=>{
-      const value=normalizeCoordinate($("#coordLookup").value);
-      if(!value){toast("請輸入坐標");return}
-      const records=JSON.parse(localStorage.getItem("alliancePrototypeRedemptions")||"[]");
-      const found=records.find(r=>r.coordinate===value);
-      $("#coordinateResult").innerHTML=found
-        ?'<b style="color:#bd3f4b">此坐標已登記</b><br><span class="hint">角色：'+escapeHtml(found.name)+' · 獎勵：'+found.level+' 級</span>'
-        :'<b style="color:#18866a">目前紀錄中沒有此坐標</b><br><span class="hint">這只代表原型沒有登記紀錄，不代表該坐標確實有獎勵。</span>';
-    });
-    function escapeHtml(value){return value.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-    $("#coordinateInput").addEventListener("input",()=>{
-      const value=normalizeCoordinate($("#coordinateInput").value);
-      if(!value){$("#redeemCoordState").textContent="輸入坐標後查詢";return}
-      const records=JSON.parse(localStorage.getItem("alliancePrototypeRedemptions")||"[]");
-      $("#redeemCoordState").textContent=records.some(r=>r.coordinate===value)?"已被登記":"原型紀錄中尚未登記";
-    });
-    $("#redeemSubmit").addEventListener("click",()=>{
-      if(!redeemAccount){toast("請先選擇角色");return}
-      if(!$("#redeemPin").value){toast("請輸入 PIN");return}
-      if((penalties[redeemAccount.name]||0)>0){toast("尚有未繳罰款，暫不可兌換");return}
-      if(!$("#rewardLevel").value || !$("#coordinateInput").value.trim()){toast("請選擇獎勵等級並輸入坐標");return}
-      toast("兌換額度與 Firebase 後端尚未設定，原型不會建立兌換");
-    });
+  <script type="module">
+    import { db, paths } from './firebase.js';
+    import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, where } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+    const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+    let roster=[],accounts=new Map(),selectedAccount=null,modalAccountId=null,redeemAccountId=null,seasonRules={level9BattleScorePerTile:100000,level10BattleScorePerTile:200000,weeklyTileLimit:2,enabledRewardLevels:[9,10]},redemptions=[];
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt=n=>Number(n||0).toLocaleString('en-US');
+    function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3000)}
+    function taipeiParts(date=new Date()){return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]))}
+    function weekId(date=new Date()){const p=taipeiParts(date),day={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];let d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));d.setUTCDate(d.getUTCDate()-day-(day===0&&+p.hour<12?7:0));return d.toISOString().slice(0,10)}
+    function redemptionClosed(){const p=taipeiParts();return (p.weekday==='Sun'&&+p.hour>=12)||(p.weekday==='Mon'&&+p.hour<8)}
+    function accountRef(id){return doc(db,paths.accounts,id)}
+    function normalizeCoord(v){return String(v||'').replace(/\s+/g,'').replace(/[，]/g,',')}
+    function coordKey(v){return encodeURIComponent(normalizeCoord(v)).replaceAll('.','%2E')}
+    function switchPage(page){$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));window.scrollTo({top:0,behavior:'smooth'});if(page==='history')renderHistory();if(page==='cancel')loadCancelable()}
+    $$('.nav button').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
+    $('#openAccount').addEventListener('click',()=>$('#accountModal').classList.add('show'));
+    $('#closeModal').addEventListener('click',()=>$('#accountModal').classList.remove('show'));
+    $('#accountModal').addEventListener('click',e=>{if(e.target.id==='accountModal')$('#accountModal').classList.remove('show')});
+    function suggest(input,box,onPick){const q=input.value.trim().toLocaleLowerCase();const matches=roster.filter(a=>a.name.toLocaleLowerCase().includes(q)).slice(0,30);box.replaceChildren();if(!matches.length){const d=document.createElement('div');d.className='suggestion';d.textContent='沒有符合的啟用角色';box.appendChild(d)}else for(const a of matches){const d=document.createElement('div');d.className='suggestion';d.textContent=a.name;d.addEventListener('click',()=>onPick(a));box.appendChild(d)}box.classList.add('show')}
+    $('#roleSearch').addEventListener('input',()=>suggest($('#roleSearch'),$('#roleSuggestions'),async a=>{modalAccountId=a.id;$('#roleSearch').value=a.name;$('#roleSuggestions').classList.remove('show');$('#selectedAccountName').textContent=a.name;$('#selectedAccountInfo').textContent='正在載入該角色資料…';$('#selectedAccountBox').classList.add('show');try{const d=await fetchAccount(a.id);$('#selectedAccountInfo').textContent=`戰功 ${fmt(d.battleScore)} · 未繳罰款 ${fmt(d.fineOutstanding)}`}catch(e){$('#selectedAccountInfo').textContent='無法載入帳號資料：'+e.message}$('#accountPin').focus()}));
+    $('#redeemRoleSearch').addEventListener('input',()=>suggest($('#redeemRoleSearch'),$('#redeemSuggestions'),async a=>{redeemAccountId=a.id;$('#redeemRoleSearch').value=a.name;$('#redeemSuggestions').classList.remove('show');$('#redeemSelectedName').textContent=a.name;$('#redeemEligibilityText').textContent='請輸入此角色 PIN；本頁已驗證的角色可直接兌換';$('#redeemSelected').classList.add('show');try{const d=await fetchAccount(a.id);accounts.set(a.id,d);$('#redeemScoreState').textContent=fmt(d.battleScore);$('#redeemFineState').textContent=fmt(d.fineOutstanding);$('#redeemQuotaState').textContent=`剩餘 ${remaining(d)} 個`}catch(e){toast('無法載入角色資料：'+e.message)}}));
+    document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$$('.suggestions').forEach(x=>x.classList.remove('show'))});
+    async function fetchAccount(id){const snap=await getDoc(accountRef(id));if(!snap.exists())throw Error('找不到角色');const a={id:snap.id,...snap.data()};accounts.set(id,a);return a}
+    async function loadDirectory(){const snap=await getDocs(collection(db,paths.roster));roster=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));$('#syncLabel').textContent=`Firebase 已連線 · ${roster.length} 個啟用角色`;}
+    function remaining(a){const cap=Number(seasonRules.weeklyTileLimit||2),left=a.weekId===weekId()?Number(a.weeklyQuotaRemaining??cap):cap;return Math.max(0,Math.min(cap,left))}
+    async function verifyPin(id,pin){if(!id||!pin)return null;const a=await fetchAccount(id);if(a.active===false)throw Error('此角色目前已停用，不能兌換');if(String(a.pin)!==String(pin))throw Error('PIN 不正確');return a}
+    function setCurrent(a){selectedAccount=a;sessionStorage.setItem('allianceRoleId',a.id);$('#openAccount').textContent=a.name.length>10?a.name.slice(0,9)+'…':a.name;renderDashboard();}
+    $('#verifyAccount').addEventListener('click',async()=>{try{const a=await verifyPin(modalAccountId,$('#accountPin').value.trim());if(!a)throw Error('請搜尋並選擇角色，然後輸入 PIN');setCurrent(a);$('#accountModal').classList.remove('show');$('#accountPin').value='';toast('登入成功：'+a.name)}catch(e){toast(e.message)}});
+    function renderDashboard(){if(!selectedAccount){$('#homeScore').textContent='—';$('#homeFine').textContent='—';$('#profileEmpty').style.display='block';$('#profileData').style.display='none';$('#welcomeText').textContent='先選擇遊戲角色，查看該帳號本週資料。';return}const a=accounts.get(selectedAccount.id)||selectedAccount;selectedAccount=a;$('#homeScore').textContent=fmt(a.battleScore);$('#homeFine').textContent=fmt(a.fineOutstanding);$('#homeQuota').textContent=`剩餘 ${remaining(a)}／${seasonRules.weeklyTileLimit} 個`;$('#profileEmpty').style.display='none';$('#profileData').style.display='block';$('#welcomeText').textContent='目前角色：'+a.name+'。資料來自最近一次 CSV 匯入。';$('#profileName').textContent=a.name;$('#profileBattle').textContent=fmt(a.battleScore);$('#profileDonation').textContent=fmt(a.donationsTotal);$('#fineSummary').textContent=fmt(a.fineOutstanding);const ok=a.active!==false&&Number(a.fineOutstanding||0)<=0&&remaining(a)>0&&!redemptionClosed();$('#profileEligibility').textContent=a.active===false?'角色已停用':Number(a.fineOutstanding||0)>0?'尚有未繳罰款':redemptionClosed()?'本週兌換已截止':remaining(a)<=0?'本週兌換額度已用完':'可以兌換';$('#profileEligibility').style.color=ok?'#18866a':'#bd3f4b'}
+    async function loadSeason(){try{const p=await getDoc(doc(db,paths.settings,'currentSeason'));if(!p.exists())return;const id=p.data().seasonId;if(!id)return;const s=await getDoc(doc(db,paths.seasons,id));if(!s.exists())return;seasonRules={...seasonRules,...s.data()};const levels=seasonRules.enabledRewardLevels||[9,10],limit=seasonRules.weeklyTileLimit||2;$('#homeQuota').textContent=`最多 ${limit} 個`;$('#seasonRuleText').textContent=`本季 ${id}：${levels.includes(9)?`9 級需 ${fmt(seasonRules.level9BattleScorePerTile)} 戰功／塊`:'9 級暫停兌換'}；${levels.includes(10)?`10 級需 ${fmt(seasonRules.level10BattleScorePerTile)} 戰功／塊`:'10 級暫停兌換'}。每週最多兌換 ${limit} 個，可自行搭配等級；未使用額度不累積。`;const select=$('#rewardLevel');select.innerHTML='<option value="">選擇獎勵等級</option>'+levels.map(n=>`<option value="${n}">${n} 級</option>`).join('')}catch(e){console.warn('賽季規則載入失敗',e)}}
+    async function loadHistory(){const snap=await getDocs(query(collection(db,paths.redemptions),orderBy('createdAt','desc'),limit(200)));redemptions=snap.docs.map(d=>({id:d.id,...d.data()}));return redemptions}
+    async function renderHistory(){const box=$('#historyContent');try{const rows=await loadHistory();const visible=rows.filter(r=>r.status!=='cancelled'&&r.status!=='revoked');box.innerHTML=visible.length?`<div class="table-wrap"><table><thead><tr><th>角色</th><th>等級</th><th>坐標</th><th>狀態</th><th>時間</th></tr></thead><tbody>${visible.map(r=>`<tr><td>${esc(r.accountName)}</td><td>${esc(r.level)} 級</td><td>${esc(r.coordinate)}</td><td>${r.status==='active'?'有效':'已取消'}</td><td>${r.createdAt?.toDate?r.createdAt.toDate().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-state">目前沒有兌換紀錄。</div>'}catch(e){box.innerHTML=`<div class="empty-state">無法載入紀錄：${esc(e.message)}</div>`}}
+    async function loadCancelable(){const sel=$('#cancelRecord'),box=$('#cancelHistory');if(!selectedAccount){sel.innerHTML='<option value="">請先登入角色</option>';box.innerHTML='<div class="empty-state">登入角色後查看申請。</div>';return}try{const rows=await loadHistory(),mine=rows.filter(r=>r.accountId===selectedAccount.id&&r.status==='active');sel.innerHTML='<option value="">選擇要取消的兌換</option>'+mine.map(r=>`<option value="${esc(r.id)}">${esc(r.level)} 級 · ${esc(r.coordinate)}</option>`).join('');if(!mine.length)sel.innerHTML='<option value="">目前沒有可申請取消的兌換</option>';const requests=await getDocs(query(collection(db,paths.cancellationRequests),where('accountId','==',selectedAccount.id)));box.innerHTML=requests.empty?'<div class="empty-state">目前沒有取消申請。</div>':`<div class="table-wrap"><table><thead><tr><th>坐標</th><th>原因</th><th>狀態</th></tr></thead><tbody>${requests.docs.map(d=>{const x=d.data();return `<tr><td>${esc(x.coordinate)}</td><td>${esc(x.reason)}</td><td>${esc(x.status)}</td></tr>`}).join('')}</tbody></table></div>`}catch(e){sel.innerHTML='<option value="">載入失敗</option>';box.textContent='讀取申請失敗：'+e.message}}
+    $('#lookupCoordinate').addEventListener('click',async()=>{const c=normalizeCoord($('#coordLookup').value);if(!c){toast('請輸入坐標');return}try{const s=await getDoc(doc(db,paths.coordinateLocks,coordKey(c)));$('#coordinateResult').innerHTML=s.exists()?`<b style="color:#bd3f4b">此坐標已登記</b><br><span class="hint">角色：${esc(s.data().accountName)} · 獎勵：${esc(s.data().level)} 級</span>`:'<b style="color:#18866a">目前紀錄中沒有此坐標</b>'}catch(e){toast('查詢失敗：'+e.message)}});
+    $('#coordinateInput').addEventListener('input',async()=>{const c=normalizeCoord($('#coordinateInput').value);if(!c){$('#redeemCoordState').textContent='輸入坐標後查詢';return}try{const s=await getDoc(doc(db,paths.coordinateLocks,coordKey(c)));$('#redeemCoordState').textContent=s.exists()?'已被登記':'尚未登記'}catch{$('#redeemCoordState').textContent='查詢失敗'}});
+    $('#redeemSubmit').addEventListener('click',async()=>{const id=redeemAccountId,level=Number($('#rewardLevel').value),coordinate=normalizeCoord($('#coordinateInput').value),pin=$('#redeemPin').value.trim();if(!id||!level||!coordinate){toast('請選角色、獎勵等級並輸入坐標');return}try{let a=accounts.get(id);if(sessionStorage.getItem('allianceRoleId')!==id||!a||pin){a=await verifyPin(id,pin);setCurrent(a)}if(a.active===false)throw Error('角色已停用');if(Number(a.fineOutstanding||0)>0)throw Error('尚有未繳罰款，暫不可兌換');if(redemptionClosed())throw Error('目前已超過週日 12:00 兌換截止時間');const needed=level===9?Number(seasonRules.level9BattleScorePerTile):Number(seasonRules.level10BattleScorePerTile);if(!seasonRules.enabledRewardLevels.includes(level))throw Error('此等級目前未開放');if(Number(a.battleScore||0)<needed)throw Error(`戰功不足：此等級需要 ${fmt(needed)}`);const idKey=coordKey(coordinate),lockRef=doc(db,paths.coordinateLocks,idKey),accRef=accountRef(id),redRef=doc(collection(db,paths.redemptions)),w=weekId();await runTransaction(db,async tx=>{const [lock,acc]=await Promise.all([tx.get(lockRef),tx.get(accRef)]);if(lock.exists())throw Error('此坐標已被其他盟友登記');if(!acc.exists())throw Error('角色資料不存在');const data=acc.data(),left=Math.min(Number(seasonRules.weeklyTileLimit),data.weekId===w?Number(data.weeklyQuotaRemaining??seasonRules.weeklyTileLimit):Number(seasonRules.weeklyTileLimit));if(data.active===false)throw Error('角色已停用');if(Number(data.fineOutstanding||0)>0)throw Error('尚有未繳罰款');if(left<=0)throw Error('本週兌換額度已用完');if(Number(data.battleScore||0)<needed)throw Error('戰功不足');tx.set(lockRef,{coordinate,accountId:id,accountName:data.name,level,status:'active',redemptionId:redRef.id,createdAt:serverTimestamp()});tx.set(redRef,{accountId:id,accountName:data.name,level,coordinate,weekId:w,status:'active',createdAt:serverTimestamp()});tx.update(accRef,{weekId:w,weeklyQuotaRemaining:left-1,updatedAt:serverTimestamp()})});$('#redeemPin').value='';$('#coordinateInput').value='';$('#redeemCoordState').textContent='輸入坐標後查詢';toast('兌換成功，坐標已登記');a=await fetchAccount(id);setCurrent(a);$('#redeemQuotaState').textContent=`剩餘 ${remaining(a)} 個`;await renderHistory()}catch(e){toast('兌換失敗：'+e.message)}});
+    $('#cancelSubmit').addEventListener('click',async()=>{if(!selectedAccount){toast('請先從右上角登入角色');return}const redemptionId=$('#cancelRecord').value,reason=$('#cancelReason').value.trim();if(!redemptionId||!reason){toast('請選兌換紀錄並填寫原因');return}try{const r=redemptions.find(x=>x.id===redemptionId)||((await loadHistory()).find(x=>x.id===redemptionId));if(!r||r.accountId!==selectedAccount.id||r.status!=='active')throw Error('這筆兌換不屬於目前角色或已處理');await addDoc(collection(db,paths.cancellationRequests),{redemptionId,accountId:selectedAccount.id,accountName:selectedAccount.name,coordinate:r.coordinate,level:r.level,reason,status:'pending',createdAt:serverTimestamp()});$('#cancelReason').value='';toast('取消申請已送出；審核前坐標仍保留');await loadCancelable()}catch(e){toast('申請失敗：'+e.message)}});
+    async function initialize(){try{await Promise.all([loadDirectory(),loadSeason()]);const id=sessionStorage.getItem('allianceRoleId');if(id){try{const a=await fetchAccount(id);if(a.active!==false){setCurrent(a);await loadCancelable()}else sessionStorage.removeItem('allianceRoleId')}catch{sessionStorage.removeItem('allianceRoleId')}}if(redemptionClosed())$('#syncLabel').textContent='兌換已截止（台灣時間週日 12:00）'}catch(e){$('#syncLabel').textContent='Firebase 連線失敗：'+e.message;toast('Firebase 載入失敗，請稍後重試')}}
+    initialize();
   </script>
 </body>
 </html>

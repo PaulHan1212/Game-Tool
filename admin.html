@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>管理後台｜同盟戰功兌換中心</title>
+  <style>
+    :root{--ink:#182335;--muted:#718096;--line:#e6eaf0;--paper:#fff;--canvas:#f5f7fb;--blue:#315efb;--blue-dark:#2348cf;--green:#18866a;--amber:#a65b0b;--amber-soft:#fff4e5;--red:#bd3f4b;--shadow:0 12px 36px rgba(26,39,67,.07);--radius:18px}
+    *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}button,input,select,textarea{font:inherit}body{color-scheme:light}button{cursor:pointer}.shell{max-width:1040px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.mark{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;color:white;background:linear-gradient(145deg,#456bff,#784df2);font-size:20px}.brand-name{font-weight:850}.caption,.muted{color:var(--muted);font-size:12px;margin-top:4px}.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:750}.primary{background:var(--blue);color:white}.primary:hover{background:var(--blue-dark)}.secondary{background:white;border:1px solid var(--line);color:#344054}h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px;letter-spacing:-.035em}.intro{color:var(--muted);line-height:1.6;margin:0 0 22px}.notice{padding:13px 15px;border-radius:13px;border:1px solid #f3d5aa;background:var(--amber-soft);color:#75430e;font-size:13px;line-height:1.55;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:21px;box-shadow:0 4px 18px #14213b04}.card h2{font-size:17px;margin:0 0 6px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;font-weight:750;color:#344054}.field input{width:100%;border:1px solid #d9e0e9;border-radius:10px;padding:11px 12px;background:#fff}.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:#6f8cff;box-shadow:0 0 0 3px #315efb17}input,select,textarea{color:#000!important;background-color:#fff!important;color-scheme:light;caret-color:#000}input::placeholder,textarea::placeholder{color:#667085!important;opacity:1}input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:#000!important;-webkit-box-shadow:0 0 0 1000px #fff inset!important;caret-color:#000}.status-banner{padding:11px 13px;border-radius:11px;font-size:13px;line-height:1.5;font-weight:700;margin-top:12px}.status-banner.info{color:#344054;background:#f2f4f7}.status-banner.success{color:#116149;background:#e8f7f0;border:1px solid #bfe7d5}.status-banner.error{color:#9f2935;background:#fff0f1;border:1px solid #f1c7cb}.hint{font-size:12px;line-height:1.5;color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.file{padding:10px;background:#fafbfe;border:1px dashed #cbd5e1;border-radius:12px;width:100%}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:540px;text-align:left}th,td{padding:11px 13px;border-bottom:1px solid #edf0f4;font-size:13px}th{background:#f8f9fc;color:#667085}tr:last-child td{border-bottom:0}.status{font-size:13px;color:var(--muted);margin-top:12px}.wide{grid-column:1/-1}.btn:disabled{opacity:.48;cursor:not-allowed}.field select,.field textarea{width:100%;border:1px solid #d9e0e9;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink)}.field textarea{min-height:82px;resize:vertical}.checkline{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#475467;line-height:1.5;margin:10px 0}.checkline input{margin-top:3px}.footer{text-align:center;color:#98a2b3;font-size:11px;margin-top:28px}@media(max-width:720px){.shell{padding:18px 14px 42px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start}.top .btn{font-size:12px;padding:9px 10px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">✦</div><div><div class="brand-name">同盟戰功兌換中心</div><div class="caption">管理後台 · 管理員專用介面</div></div></div>
+      <a class="btn secondary" href="./index.html" style="text-decoration:none">前往盟友頁面</a>
+    </header>
+    <h1>管理後台</h1>
+    <p class="intro">更新每週名單與戰功資料、管理角色狀態與 PIN、處理罰款及兌換紀錄。管理操作需要管理員登入。</p>
+    <div class="notice"><b>資料權限：</b>管理員使用 Firebase Authentication；盟友使用角色名稱與 PIN。匯入、兌換、取消申請和管理紀錄會存入 Firestore。</div>
+    <main class="grid">
+      <section class="card">
+        <h2>管理員登入</h2><p class="hint">使用管理員的 Firebase Email/Password 帳號。不要把密碼寫進網頁或 GitHub。</p>
+        <form id="loginForm">
+          <div class="field"><label for="email">管理員 Email</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com" required></div>
+          <div class="field"><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="輸入管理員密碼" required></div>
+          <button class="btn primary" type="submit">登入管理後台</button>
+        </form>
+        <div class="status-banner info" id="loginStatus" role="status" aria-live="polite">尚未登入</div>
+        <div id="accountPanel" hidden style="margin-top:12px">
+          <div class="status">目前登入：<strong id="signedInEmail"></strong></div>
+          <div class="field"><label for="adminUid">Firebase UID（用來限制管理員資料權限）</label><input id="adminUid" readonly></div>
+          <div class="actions"><button class="btn secondary" id="copyUid" type="button">複製 UID</button><button class="btn secondary" id="signOutButton" type="button">登出</button></div>
+          <details style="margin-top:14px"><summary>管理其他管理員</summary><p class="hint">管理員帳號需先在 Firebase Authentication 建立；在此加入 UID 後即可使用後台。</p><div class="field"><label for="newAdminUid">新增管理員 UID</label><input id="newAdminUid" autocomplete="off" placeholder="貼上該管理員的 Firebase UID"></div><button class="btn secondary" id="addAdminUid" type="button">加入管理員</button><div id="adminList" class="status"></div></details>
+        </div>
+      </section>
+      <section class="card">
+        <h2>更新每週 CSV</h2><p class="hint">選取最新 CSV 後先預覽。欄位需包含「成員」、「戰功本週」、「捐獻總量」。確認資料格式後再匯入 Firebase。</p>
+        <div class="field"><label for="csvFile">CSV 檔案</label><input class="file" id="csvFile" type="file" accept=".csv,text/csv"></div>
+        <div class="actions"><button class="btn primary" id="importButton" disabled>確認匯入 Firebase</button><span class="hint">匯入後會更新在盟角色資料，並停用本次 CSV 缺席角色</span></div>
+        <div id="previewStatus" class="status">尚未選擇檔案</div>
+        <div id="generatedPins" class="status"></div>
+        <div class="table-wrap" id="previewWrap" hidden><table><thead><tr><th>角色名稱</th><th>本週戰功</th><th>捐獻總量</th></tr></thead><tbody id="previewRows"></tbody></table></div>
+      </section>
+      <section class="card wide">
+        <h2>本季兌換規則</h2><p class="hint">設定每塊獎勵各自需要的戰功門檻，以及每週總上限。盟友可在上限內混搭 9 級和 10 級。</p>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
+          <div class="field"><label for="seasonId">賽季代號</label><input id="seasonId" value="S8" maxlength="40" placeholder="例如：S8"></div>
+          <div class="field"><label for="scoreLevel9">9 級每次所需戰功</label><input id="scoreLevel9" type="number" min="0" step="1000" value="100000"></div>
+          <div class="field"><label for="scoreLevel10">10 級每次所需戰功</label><input id="scoreLevel10" type="number" min="0" step="1000" value="200000"></div>
+          <div class="field"><label for="weeklyLimit">每週兌換上限（個）</label><input id="weeklyLimit" type="number" min="0" max="20" step="1" value="2"></div>
+        </div>
+        <label class="checkline"><input id="allowLevel9" type="checkbox" checked><span>允許兌換 9 級</span></label>
+        <label class="checkline"><input id="allowLevel10" type="checkbox" checked><span>允許兌換 10 級</span></label>
+        <div class="status" id="rulesStatus">規則存入 seasons/{賽季代號}；settings/currentSeason 指向目前賽季。每筆兌換各自檢查所選等級門檻。</div>
+        <div class="actions" style="margin-top:12px"><button class="btn primary" id="saveRules" disabled>儲存本季規則</button><span class="hint">登入後，需先在 Firestore Rules 放行你的 UID</span></div>
+      </section>
+      <section class="card">
+        <h2>角色與 PIN</h2><p class="hint">新角色在第一次匯入時自動建立固定 ID 和 PIN；後續同名角色沿用既有 ID/PIN。完整名單匯入確認後，缺席角色可停用但保留資料與歷史紀錄。</p>
+        <div class="field"><label for="accountFilter">搜尋角色</label><input id="accountFilter" placeholder="輸入角色名稱"></div>
+        <div class="table-wrap"><table><thead><tr><th>角色</th><th>戰功</th><th>罰款</th><th>狀態</th><th>操作</th></tr></thead><tbody id="accountRows"><tr><td colspan="5" class="status">登入後載入角色。</td></tr></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>罰款管理</h2><p class="hint">預計可搜尋角色、登記罰款金額與違規原因；繳款進度依每次 CSV 的捐獻總量變化更新。</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label for="fineAccount">角色</label><select id="fineAccount"><option value="">載入中…</option></select></div>
+          <div class="field"><label for="fineAmount">新增罰款</label><input id="fineAmount" type="number" min="1" step="1" placeholder="金額"></div>
+          <div class="field" style="grid-column:1/-1"><label for="fineReason">違規原因</label><textarea id="fineReason" maxlength="300"></textarea></div>
+        </div>
+        <button class="btn primary" id="addFine" type="button" disabled>登記罰款</button><div class="status" id="fineStatus">登入後可管理罰款。</div>
+      </section>
+      <section class="card wide">
+        <h2>取消兌換申請審核</h2><p class="hint">盟友提出申請後，管理員可核准或拒絕。核准會取消原兌換並釋出坐標；原始兌換與審核結果都保留在歷史紀錄。</p>
+        <div class="table-wrap"><table><thead><tr><th>角色</th><th>獎勵</th><th>坐標</th><th>申請原因</th><th>提出時間</th><th>處理</th></tr></thead><tbody id="cancelRows"><tr><td colspan="6" class="status">登入後載入申請。</td></tr></tbody></table></div>
+      </section>
+      <section class="card wide">
+        <h2>更正或撤銷兌換</h2><p class="hint">用於違規登記或管理員判定需要修正的情況。每次更正都要填原因並新增稽核紀錄，不會抹掉原始紀錄。</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="field"><label for="editCoordinate">兌換坐標</label><input id="editCoordinate" placeholder="例如：1100, 33"></div>
+          <div class="field"><label for="editAction">處理方式</label><select id="editAction"><option value="">選擇處理方式</option><option value="correct">更正獎勵等級</option><option value="revoke">撤銷兌換</option></select></div>
+          <div class="field"><label for="correctedLevel">更正後獎勵等級</label><select id="correctedLevel"><option value="">選擇等級</option><option value="9">9 級</option><option value="10">10 級</option></select></div>
+          <div class="field"><label for="changeReason">處理原因（必填）</label><textarea id="changeReason" maxlength="300" placeholder="例如：違反同盟登記規則；記錄處理依據"></textarea></div>
+        </div>
+        <label class="checkline"><input id="releaseCoordinate" type="checkbox"><span>撤銷兌換時釋出坐標，讓其他盟友可以重新登記。未勾選時保留坐標佔用。</span></label>
+        <div class="actions"><button class="btn primary" id="applyCorrection" disabled>確認更正／撤銷</button><span class="hint">操作會保留原紀錄並寫入管理紀錄。</span></div><div class="status" id="editStatus"></div>
+      </section>
+      <section class="card wide">
+        <h2>管理操作紀錄</h2><p class="hint">記錄管理員、操作時間、原值、新值與原因，方便日後查明變更。</p>
+        <div class="table-wrap"><table><thead><tr><th>時間</th><th>管理員</th><th>操作</th><th>角色／坐標</th><th>原因</th></tr></thead><tbody id="auditRows"><tr><td colspan="5" class="status">登入後載入管理紀錄。</td></tr></tbody></table></div>
+      </section>
+    </main>
+    <div class="footer">管理後台 · 管理員操作會寫入 Firestore</div>
+  </div>
+  <script type="module">
+    import { auth, db, BOOTSTRAP_ADMIN_UID, paths } from './firebase.js';
+    import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const $ = s => document.querySelector(s);
+    const loginForm=$('#loginForm'), loginStatus=$('#loginStatus');
+    let currentUser=null, accounts=[], rejectedSignIn=false;
+    const PIN_LENGTH=4;
+    const taipeiParts=(date=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+    function weekId(date=new Date()){
+      const p=taipeiParts(date), day={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
+      let d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));
+      d.setUTCDate(d.getUTCDate()-day-(day===0&&+p.hour<12?7:0));
+      return d.toISOString().slice(0,10);
+    }
+    function msg(el,text,type='info'){el.textContent=text;el.dataset.type=type;el.style.color=type==='error'?'#bd3f4b':type==='success'?'#18866a':''}
+    function failText(e){return ({'auth/invalid-credential':'Email 或密碼不正確。','auth/unauthorized-domain':'請先把 GitHub Pages 網域加入 Firebase Authentication 的 Authorized domains。','permission-denied':'Firestore Rules 不允許這個操作。請確認已發布本專案的 Firestore Rules。','unavailable':'Firebase 暫時連線失敗，請稍後再試。'})[e.code]||e.message||'發生未知錯誤。'}
+    const fmt=n=>Number(n||0).toLocaleString('en-US');
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function coordKey(v){return encodeURIComponent(String(v).replace(/\s+/g,'').replace(/[，]/g,',')).replaceAll('.','%2E')}
+    function parseCsv(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}if(cell.length||row.length){row.push(cell);if(row.some(x=>x.trim()))rows.push(row)}return rows}
+    function randomPin(used){let pin;do{pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%10**PIN_LENGTH).padStart(PIN_LENGTH,'0')}while(used.has(pin));used.add(pin);return pin}
+    async function logAction(action,target,reason,details={}){await addDoc(collection(db,paths.auditLogs),{action,target,reason,details,adminUid:currentUser.uid,adminEmail:currentUser.email||'',createdAt:serverTimestamp()})}
+    async function isAllowedAdmin(user){if(user.uid===BOOTSTRAP_ADMIN_UID)return true;try{const snap=await getDoc(doc(db,paths.admins,user.uid));return snap.exists()&&snap.data().active===true}catch{return false}}
+
+    loginForm.addEventListener('submit',async e=>{e.preventDefault();const btn=loginForm.querySelector('[type=submit]');btn.disabled=true;msg(loginStatus,'正在登入 Firebase…');try{await signInWithEmailAndPassword(auth,$('#email').value.trim(),$('#password').value);$('#password').value=''}catch(err){msg(loginStatus,'登入失敗：'+failText(err),'error')}finally{btn.disabled=false}});
+    $('#signOutButton').addEventListener('click',()=>signOut(auth));
+    $('#copyUid').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#adminUid').value);msg(loginStatus,'UID 已複製。','success')}catch{msg(loginStatus,'請手動複製上方 UID。')}});
+    onAuthStateChanged(auth,async user=>{
+      currentUser=user;$('#loginForm').hidden=!!user;$('#accountPanel').hidden=!user;
+      for(const id of ['importButton','saveRules','addFine','applyCorrection'])$('#'+id).disabled=!user;
+      if(!user){if(rejectedSignIn){rejectedSignIn=false;msg(loginStatus,'此 Firebase 帳號尚未加入管理員名單。','error')}else msg(loginStatus,'尚未登入');return}
+      $('#signedInEmail').textContent=user.email||'管理員';$('#adminUid').value=user.uid;
+      try{if(!await isAllowedAdmin(user)){rejectedSignIn=true;await signOut(auth);return}msg(loginStatus,'登入成功，管理功能已解鎖。','success');await ensureBootstrapAdmin();await Promise.all([loadSeason(),loadAccounts(),loadCancellationRequests(),loadAudit(),loadAdmins()])}catch(e){msg(loginStatus,'登入成功，但載入管理資料失敗：'+failText(e),'error')}
+    });
+    async function ensureBootstrapAdmin(){if(currentUser.uid!==BOOTSTRAP_ADMIN_UID)return;const ref=doc(db,paths.admins,currentUser.uid),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,email:currentUser.email||'',active:true,createdAt:serverTimestamp()})}
+    async function loadAdmins(){const snap=await getDocs(collection(db,paths.admins));$('#adminList').innerHTML=snap.docs.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(d.id)} ${d.data().active===false?'（停用）':'（啟用）'}</span>${d.id!==currentUser.uid&&d.data().active!==false?`<button class="btn secondary small" data-remove-admin="${esc(d.id)}">停用</button>`:''}</div>`).join('')||'目前只有登入中的管理員。'}
+    $('#addAdminUid').addEventListener('click',async()=>{const uid=$('#newAdminUid').value.trim();if(!uid){alert('請貼上管理員 UID');return}try{await setDoc(doc(db,paths.admins,uid),{uid,active:true,addedBy:currentUser.uid,createdAt:serverTimestamp()});await logAction('新增管理員',uid,'由管理員加入');$('#newAdminUid').value='';await loadAdmins();await loadAudit();alert('管理員已加入。請確認該 UID 對應的帳號已在 Firebase Authentication 建立。')}catch(e){alert('新增失敗：'+failText(e))}});
+    $('#adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-remove-admin]');if(!b)return;const uid=b.dataset.removeAdmin;if(!confirm(`確定停用管理員 ${uid}？`))return;try{await updateDoc(doc(db,paths.admins,uid),{active:false,updatedAt:serverTimestamp()});await logAction('停用管理員',uid,'由管理員操作');await loadAdmins();await loadAudit()}catch(err){alert('停用失敗：'+failText(err))}})
+
+    const csvInput=$('#csvFile'), previewStatus=$('#previewStatus'), previewRows=$('#previewRows'), previewWrap=$('#previewWrap');let parsedRows=[];
+    csvInput.addEventListener('change',async()=>{parsedRows=[];previewRows.replaceChildren();previewWrap.hidden=true;const file=csvInput.files[0];if(!file){msg(previewStatus,'尚未選擇檔案');return}try{const rows=parseCsv(await file.text());if(rows.length<2)throw Error('找不到 CSV 資料列');const h=rows[0].map(x=>x.replace(/^\uFEFF/,'').trim());const ni=h.indexOf('成員'),bi=h.indexOf('戰功本週'),di=h.indexOf('捐獻總量');if([ni,bi,di].some(x=>x<0))throw Error('CSV 必須包含「成員」「戰功本週」「捐獻總量」欄位');parsedRows=rows.slice(1).map(r=>({name:(r[ni]||'').trim(),battleScore:Number(String(r[bi]||0).replace(/,/g,''))||0,donationsTotal:Number(String(r[di]||0).replace(/,/g,''))||0})).filter(x=>x.name);if(!parsedRows.length)throw Error('CSV 沒有角色資料');const names=new Set();for(const a of parsedRows){if(names.has(a.name))throw Error(`CSV 有重複角色：${a.name}`);names.add(a.name)}for(const a of parsedRows.slice(0,30)){const tr=document.createElement('tr');[a.name,fmt(a.battleScore),fmt(a.donationsTotal)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});previewRows.appendChild(tr)}previewWrap.hidden=false;msg(previewStatus,`解析成功：${parsedRows.length} 個角色${parsedRows.length>30?'（顯示前 30 筆）':''}。缺席角色匯入後會停用，資料和歷史不刪除。`,'success');$('#importButton').disabled=!currentUser}catch(e){msg(previewStatus,'讀取失敗：'+e.message,'error')}});
+    $('#importButton').addEventListener('click',async()=>{if(!currentUser||!parsedRows.length)return;if(!confirm(`確認匯入 ${parsedRows.length} 個角色？未出現在此 CSV 的角色會停用。`))return;const btn=$('#importButton');btn.disabled=true;msg(previewStatus,'正在匯入 Firestore…');try{const snaps=await getDocs(collection(db,paths.accounts));const old=new Map(snaps.docs.map(d=>[d.data().name,{id:d.id,...d.data()}]));const seen=new Set(parsedRows.map(x=>x.name));const used=new Set(snaps.docs.map(d=>String(d.data().pin||'')));const currentWeek=weekId();const ops=[],generated=[];for(const row of parsedRows){const id=old.get(row.name)?.id||encodeURIComponent(row.name);const prev=old.get(row.name);const delta=prev?Math.max(0,row.donationsTotal-Number(prev.donationsTotal||0)):0;const fineOutstanding=Math.max(0,Number(prev?.fineOutstanding||0)-delta);const pin=prev?.pin||randomPin(used);if(!prev)generated.push({name:row.name,pin});const data={name:row.name,battleScore:row.battleScore,donationsTotal:row.donationsTotal,lastImportedAt:serverTimestamp(),active:true,seasonId:$('#seasonId').value.trim()||'S8',weekId:prev?.weekId||currentWeek,weeklyQuotaRemaining:prev?.weekId===currentWeek?Math.min(Number($('#weeklyLimit').value||2),Number(prev?.weeklyQuotaRemaining??Number($('#weeklyLimit').value||2))):Number($('#weeklyLimit').value||2),fineOutstanding,pin,createdAt:prev?.createdAt||serverTimestamp(),updatedAt:serverTimestamp()};ops.push({ref:doc(db,paths.accounts,id),data});ops.push({ref:doc(db,paths.roster,id),data:{name:row.name,active:true,accountId:id,updatedAt:serverTimestamp()}})}for(const prev of old.values())if(!seen.has(prev.name)){ops.push({ref:doc(db,paths.accounts,prev.id),data:{active:false,updatedAt:serverTimestamp()},merge:true});ops.push({ref:doc(db,paths.roster,prev.id),data:{active:false,updatedAt:serverTimestamp()},merge:true})}for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);for(const o of ops.slice(i,i+450))o.merge?b.set(o.ref,o.data,{merge:true}):b.set(o.ref,o.data);await b.commit()}await logAction('CSV 匯入',`${parsedRows.length} 個角色`,`週期 ${currentWeek}`,{inactiveCount:[...old.values()].filter(x=>!seen.has(x.name)).length});msg(previewStatus,`匯入完成：${parsedRows.length} 個角色；缺席角色已停用。`,'success');$('#generatedPins').innerHTML=generated.length?`<b>新角色 PIN（請私下交給對應帳號）：</b><div class="table-wrap"><table><thead><tr><th>角色</th><th>PIN</th></tr></thead><tbody>${generated.map(x=>`<tr><td>${esc(x.name)}</td><td><code>${esc(x.pin)}</code></td></tr>`).join('')}</tbody></table></div>`:'本次沒有新增角色，因此沒有新 PIN。';await loadAccounts()}catch(e){msg(previewStatus,'匯入失敗：'+failText(e),'error')}finally{btn.disabled=false}});
+
+    async function loadAccounts(){const snap=await getDocs(collection(db,paths.accounts));accounts=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));renderAccounts();const sel=$('#fineAccount');sel.innerHTML='<option value="">選擇角色</option>'+accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}
+    function renderAccounts(){const q=($('#accountFilter').value||'').trim().toLowerCase();const rows=accounts.filter(a=>a.name.toLowerCase().includes(q));$('#accountRows').innerHTML=rows.length?rows.map(a=>`<tr><td>${esc(a.name)}</td><td>${fmt(a.battleScore)}</td><td>${fmt(a.fineOutstanding)}</td><td>${a.active===false?'停用':'啟用'}</td><td><button class="btn secondary small" data-account="${esc(a.id)}" data-do="toggle">${a.active===false?'啟用':'停用'}</button> <button class="btn secondary small" data-account="${esc(a.id)}" data-do="pin">重設 PIN</button></td></tr>`).join(''):'<tr><td colspan="5">沒有符合角色</td></tr>'}
+    $('#accountFilter').addEventListener('input',renderAccounts);
+    $('#accountRows').addEventListener('click',async e=>{const b=e.target.closest('button[data-do]');if(!b)return;const a=accounts.find(x=>x.id===b.dataset.account);if(!a)return;try{if(b.dataset.do==='toggle'){const active=a.active===false;await updateDoc(doc(db,paths.accounts,a.id),{active,updatedAt:serverTimestamp()});await updateDoc(doc(db,paths.roster,a.id),{active,updatedAt:serverTimestamp()});await logAction(active?'角色啟用':'角色停用',a.name,'管理員操作');}else{const used=new Set(accounts.map(x=>String(x.pin||'')));used.delete(String(a.pin||''));const pin=randomPin(used);await updateDoc(doc(db,paths.accounts,a.id),{pin,updatedAt:serverTimestamp()});await logAction('重設 PIN',a.name,'管理員操作',{newPin:pin});alert(`${a.name} 的新 PIN：${pin}`)}await loadAccounts();await loadAudit()}catch(err){alert('操作失敗：'+failText(err))}});
+
+    $('#addFine').addEventListener('click',async()=>{const id=$('#fineAccount').value,amount=Number($('#fineAmount').value),reason=$('#fineReason').value.trim();if(!id||!Number.isSafeInteger(amount)||amount<1||!reason){msg($('#fineStatus'),'請選角色、輸入正整數金額和原因。','error');return}try{const a=accounts.find(x=>x.id===id);await updateDoc(doc(db,paths.accounts,id),{fineOutstanding:Number(a.fineOutstanding||0)+amount,updatedAt:serverTimestamp()});await addDoc(collection(db,paths.fines),{accountId:id,accountName:a.name,amount,reason,adminUid:currentUser.uid,createdAt:serverTimestamp(),status:'open'});await logAction('新增罰款',a.name,reason,{amount});$('#fineAmount').value='';$('#fineReason').value='';msg($('#fineStatus'),`已為 ${a.name} 登記 ${fmt(amount)} 罰款。`,'success');await loadAccounts();await loadAudit()}catch(e){msg($('#fineStatus'),'登記失敗：'+failText(e),'error')}});
+
+    async function loadCancellationRequests(){const snap=await getDocs(query(collection(db,paths.cancellationRequests),where('status','==','pending')));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));$('#cancelRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.accountName)}</td><td>${esc(x.level)} 級</td><td>${esc(x.coordinate)}</td><td>${esc(x.reason)}</td><td>${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):'—'}</td><td><button class="btn primary small" data-cancel="${x.id}" data-action="approve">核准</button> <button class="btn secondary small" data-cancel="${x.id}" data-action="reject">拒絕</button></td></tr>`).join(''):'<tr><td colspan="6">目前沒有待處理申請。</td></tr>'}
+    $('#cancelRows').addEventListener('click',async e=>{const b=e.target.closest('button[data-cancel]');if(!b)return;const id=b.dataset.cancel,approve=b.dataset.action==='approve';if(!confirm(approve?'核准並釋出坐標、退回本週兌換額度？':'拒絕這筆取消申請？'))return;try{const reqRef=doc(db,paths.cancellationRequests,id),reqSnap=await getDoc(reqRef);if(!reqSnap.exists())throw Error('申請不存在');const r=reqSnap.data(),redRef=doc(db,paths.redemptions,r.redemptionId),accRef=doc(db,paths.accounts,r.accountId),lockRef=doc(db,paths.coordinateLocks,coordKey(r.coordinate));await runTransaction(db,async tx=>{const [red,acc]=await Promise.all([tx.get(redRef),tx.get(accRef)]);if(!red.exists())throw Error('兌換紀錄不存在');tx.update(reqRef,{status:approve?'approved':'rejected',reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});if(approve){tx.update(redRef,{status:'cancelled',cancelledAt:serverTimestamp(),cancelledBy:currentUser.uid});tx.delete(lockRef);if(acc.exists()&&acc.data().weekId===weekId())tx.update(accRef,{weeklyQuotaRemaining:Math.min(Number($('#weeklyLimit').value||2),Number(acc.data().weeklyQuotaRemaining||0)+1),updatedAt:serverTimestamp()})}});await logAction(approve?'核准取消':'拒絕取消',`${r.accountName}／${r.coordinate}`,r.reason||'');await Promise.all([loadCancellationRequests(),loadAudit(),loadAccounts()])}catch(err){alert('處理失敗：'+failText(err))}});
+
+    $('#applyCorrection').addEventListener('click',async()=>{const coordinate=$('#editCoordinate').value.trim().replace(/\s+/g,'').replace(/[，]/g,','),action=$('#editAction').value,level=Number($('#correctedLevel').value),reason=$('#changeReason').value.trim();if(!coordinate||!action||!reason||(action==='correct'&&![9,10].includes(level))){msg($('#editStatus'),'請填入坐標、處理方式、原因和有效等級。','error');return}if(!confirm(`確認對 ${coordinate} 執行${action==='correct'?'等級更正':'撤銷'}？`))return;try{const snap=await getDocs(query(collection(db,paths.redemptions),where('coordinate','==',coordinate)));const d=snap.docs.find(x=>x.data().status==='active');if(!d)throw Error('找不到啟用中的兌換紀錄');const r=d.data();if(action==='correct')await updateDoc(d.ref,{level,correctedAt:serverTimestamp(),correctedBy:currentUser.uid});else{await updateDoc(d.ref,{status:'revoked',revokedAt:serverTimestamp(),revokedBy:currentUser.uid});if($('#releaseCoordinate').checked)await deleteDoc(doc(db,paths.coordinateLocks,coordKey(coordinate)));const a=accounts.find(x=>x.id===r.accountId);if(a&&a.weekId===weekId())await updateDoc(doc(db,paths.accounts,r.accountId),{weeklyQuotaRemaining:Math.min(Number($('#weeklyLimit').value||2),Number(a.weeklyQuotaRemaining||0)+1),updatedAt:serverTimestamp()})}await logAction(action==='correct'?'更正兌換':'撤銷兌換',`${r.accountName}／${coordinate}`,reason,{oldLevel:r.level,newLevel:action==='correct'?level:null});msg($('#editStatus'),'處理完成，原始紀錄仍保留。','success');await Promise.all([loadAudit(),loadAccounts()])}catch(e){msg($('#editStatus'),'處理失敗：'+failText(e),'error')}});
+
+    async function loadAudit(){const snap=await getDocs(query(collection(db,paths.auditLogs),orderBy('createdAt','desc'),limit(100)));$('#auditRows').innerHTML=snap.docs.length?snap.docs.map(d=>{const x=d.data();return `<tr><td>${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):'—'}</td><td>${esc(x.adminEmail||x.adminUid)}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td>${esc(x.reason)}</td></tr>`}).join(''):'<tr><td colspan="5">尚無管理紀錄。</td></tr>'}
+    async function loadSeason(){try{const p=await getDoc(doc(db,paths.settings,'currentSeason'));const id=p.exists()?p.data().seasonId:$('#seasonId').value.trim();if(!id)return;$('#seasonId').value=id;const s=await getDoc(doc(db,paths.seasons,id));if(!s.exists()){msg($('#rulesStatus'),`賽季 ${id} 尚未存檔，可儲存建立。`);return}const d=s.data();$('#scoreLevel9').value=d.level9BattleScorePerTile??100000;$('#scoreLevel10').value=d.level10BattleScorePerTile??200000;$('#weeklyLimit').value=d.weeklyTileLimit??2;$('#allowLevel9').checked=(d.enabledRewardLevels||[9,10]).includes(9);$('#allowLevel10').checked=(d.enabledRewardLevels||[9,10]).includes(10);msg($('#rulesStatus'),`已載入 ${id} 規則。`,'success')}catch(e){msg($('#rulesStatus'),'載入規則失敗：'+failText(e),'error')}}
+    $('#saveRules').addEventListener('click',async()=>{const seasonId=$('#seasonId').value.trim(),level9=Number($('#scoreLevel9').value),level10=Number($('#scoreLevel10').value),weeklyTileLimit=Number($('#weeklyLimit').value),enabledRewardLevels=[...($('#allowLevel9').checked?[9]:[]),...($('#allowLevel10').checked?[10]:[])];if(!/^[A-Za-z0-9_-]{1,40}$/.test(seasonId)||![level9,level10,weeklyTileLimit].every(Number.isSafeInteger)||level9<0||level10<0||weeklyTileLimit<1||!enabledRewardLevels.length){msg($('#rulesStatus'),'請檢查賽季代號、戰功門檻、每週上限及開放等級。','error');return}try{const b=writeBatch(db);b.set(doc(db,paths.seasons,seasonId),{seasonId,level9BattleScorePerTile:level9,level10BattleScorePerTile:level10,weeklyTileLimit,enabledRewardLevels,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});b.set(doc(db,paths.settings,'currentSeason'),{seasonId,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});await b.commit();await logAction('更新賽季規則',seasonId,'管理員修改',{level9,level10,weeklyTileLimit,enabledRewardLevels});msg($('#rulesStatus'),`已儲存 ${seasonId}：9級 ${fmt(level9)}、10級 ${fmt(level10)}，每週 ${weeklyTileLimit} 個。`,'success');await loadAudit()}catch(e){msg($('#rulesStatus'),'儲存失敗：'+failText(e),'error')}});
+  </script>
+</body>
+</html>
