@@ -3,6 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFunctions } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDLY-TloDqe9ig5ffK3mNvWCWTtrmi7R3U",
@@ -21,6 +22,10 @@ export const BOOTSTRAP_ADMIN_UID = "vNKGsOqLhidkw3oPOw7GVkoWX8g2";
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+// Keep member sessions separate from the administrator session in this browser.
+export const memberApp = initializeApp(firebaseConfig, "alliance-members");
+export const memberAuth = getAuth(memberApp);
+export const functions = getFunctions(app, "asia-east1");
 
 export const paths = Object.freeze({
   roster: "roster",
@@ -33,5 +38,6 @@ export const paths = Object.freeze({
   cancellationRequests: "cancellationRequests",
   auditLogs: "auditLogs",
   fines: "fines",
-  admins: "admins"
+  admins: "admins",
+  memberCredentials: "memberCredentials"
 });
