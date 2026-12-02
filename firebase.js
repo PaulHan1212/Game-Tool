@@ -29,6 +29,7 @@ export const paths = Object.freeze({
   settings: "settings",
   redemptions: "redemptions",
   coordinateLocks: "coordinateLocks",
+  mapCoordinates: "mapCoordinates",
   cancellationRequests: "cancellationRequests",
   auditLogs: "auditLogs",
   fines: "fines",

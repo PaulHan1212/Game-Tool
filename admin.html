@@ -61,6 +61,21 @@
         <div class="field"><label for="accountFilter">搜尋角色</label><input id="accountFilter" placeholder="輸入角色名稱"></div>
         <div class="table-wrap"><table><thead><tr><th>角色</th><th>戰功</th><th>罰款</th><th>狀態</th><th>操作</th></tr></thead><tbody id="accountRows"><tr><td colspan="5" class="status">登入後載入角色。</td></tr></tbody></table></div>
       </section>
+      <section class="card wide">
+        <h2>獎勵坐標清單</h2>
+        <p class="hint">新增一次後會保存在 Firestore，之後不必每週重打。盟友頁面的「查詢坐標」會讀取同一份清單。地圖佔領狀態與是否保留由管理員更新；成功兌換的坐標會顯示為「已兌換」。</p>
+        <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:10px">
+          <div class="field"><label for="mapCoord">坐標</label><input id="mapCoord" placeholder="例如：1100, 33"></div>
+          <div class="field"><label for="mapMineLevel">銅礦等級</label><select id="mapMineLevel"><option value="9">9 級</option><option value="10">10 級</option></select></div>
+          <div class="field"><label for="mapTerritoryStatus">地圖狀態</label><select id="mapTerritoryStatus"><option value="unoccupied">未佔領</option><option value="occupied">已佔領</option></select></div>
+          <div class="field"><label for="mapAllocationStatus">獎勵狀態</label><select id="mapAllocationStatus"><option value="available">未保留</option><option value="reserved">已保留</option></select></div>
+          <div class="field"><label for="mapNote">備註（選填）</label><input id="mapNote" maxlength="160" placeholder="例如：北側區域"></div>
+        </div>
+        <div class="actions"><button class="btn primary" id="saveMapCoordinate" type="button" disabled>新增坐標</button><button class="btn secondary" id="cancelMapEdit" type="button" hidden>取消編輯</button><span class="hint">坐標、等級、佔領狀態及保留狀態都會存入 Firebase。</span></div>
+        <div class="field"><label for="mapCoordFilter">搜尋坐標</label><input id="mapCoordFilter" placeholder="輸入坐標關鍵字"></div>
+        <div class="status" id="mapCoordinateStatus">登入管理員後載入清單。</div>
+        <div class="table-wrap"><table><thead><tr><th>坐標</th><th>銅礦等級</th><th>地圖狀態</th><th>獎勵狀態</th><th>備註</th><th>操作</th></tr></thead><tbody id="mapCoordinateRows"><tr><td colspan="6" class="status">登入後載入。</td></tr></tbody></table></div>
+      </section>
       <section class="card">
         <h2>罰款管理</h2><p class="hint">預計可搜尋角色、登記罰款金額與違規原因；繳款進度依每次 CSV 的捐獻總量變化更新。</p>
         <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
@@ -99,7 +114,7 @@
 
     const $ = s => document.querySelector(s);
     const loginForm=$('#loginForm'), loginStatus=$('#loginStatus');
-    let currentUser=null, accounts=[], rejectedSignIn=false;
+    let currentUser=null, accounts=[], mapCoordinates=[], mapEditId=null, rejectedSignIn=false;
     const PIN_LENGTH=4;
     const taipeiParts=(date=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
     function weekId(date=new Date()){
@@ -123,10 +138,10 @@
     $('#copyUid').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#adminUid').value);msg(loginStatus,'UID 已複製。','success')}catch{msg(loginStatus,'請手動複製上方 UID。')}});
     onAuthStateChanged(auth,async user=>{
       currentUser=user;$('#loginForm').hidden=!!user;$('#accountPanel').hidden=!user;
-      for(const id of ['importButton','saveRules','addFine','applyCorrection'])$('#'+id).disabled=!user;
+      for(const id of ['importButton','saveRules','addFine','applyCorrection','saveMapCoordinate'])$('#'+id).disabled=!user;
       if(!user){if(rejectedSignIn){rejectedSignIn=false;msg(loginStatus,'此 Firebase 帳號尚未加入管理員名單。','error')}else msg(loginStatus,'尚未登入');return}
       $('#signedInEmail').textContent=user.email||'管理員';$('#adminUid').value=user.uid;
-      try{if(!await isAllowedAdmin(user)){rejectedSignIn=true;await signOut(auth);return}msg(loginStatus,'登入成功，管理功能已解鎖。','success');await ensureBootstrapAdmin();await Promise.all([loadSeason(),loadAccounts(),loadCancellationRequests(),loadAudit(),loadAdmins()])}catch(e){msg(loginStatus,'登入成功，但載入管理資料失敗：'+failText(e),'error')}
+      try{if(!await isAllowedAdmin(user)){rejectedSignIn=true;await signOut(auth);return}msg(loginStatus,'登入成功，管理功能已解鎖。','success');await ensureBootstrapAdmin();await Promise.all([loadSeason(),loadAccounts(),loadCancellationRequests(),loadAudit(),loadAdmins(),loadMapCoordinates()])}catch(e){msg(loginStatus,'登入成功，但載入管理資料失敗：'+failText(e),'error')}
     });
     async function ensureBootstrapAdmin(){if(currentUser.uid!==BOOTSTRAP_ADMIN_UID)return;const ref=doc(db,paths.admins,currentUser.uid),snap=await getDoc(ref);if(!snap.exists())await setDoc(ref,{uid:currentUser.uid,email:currentUser.email||'',active:true,createdAt:serverTimestamp()})}
     async function loadAdmins(){const snap=await getDocs(collection(db,paths.admins));$('#adminList').innerHTML=snap.docs.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(d.id)} ${d.data().active===false?'（停用）':'（啟用）'}</span>${d.id!==currentUser.uid&&d.data().active!==false?`<button class="btn secondary small" data-remove-admin="${esc(d.id)}">停用</button>`:''}</div>`).join('')||'目前只有登入中的管理員。'}
@@ -141,6 +156,14 @@
     function renderAccounts(){const q=($('#accountFilter').value||'').trim().toLowerCase();const rows=accounts.filter(a=>a.name.toLowerCase().includes(q));$('#accountRows').innerHTML=rows.length?rows.map(a=>`<tr><td>${esc(a.name)}</td><td>${fmt(a.battleScore)}</td><td>${fmt(a.fineOutstanding)}</td><td>${a.active===false?'停用':'啟用'}</td><td><button class="btn secondary small" data-account="${esc(a.id)}" data-do="toggle">${a.active===false?'啟用':'停用'}</button> <button class="btn secondary small" data-account="${esc(a.id)}" data-do="pin">重設 PIN</button></td></tr>`).join(''):'<tr><td colspan="5">沒有符合角色</td></tr>'}
     $('#accountFilter').addEventListener('input',renderAccounts);
     $('#accountRows').addEventListener('click',async e=>{const b=e.target.closest('button[data-do]');if(!b)return;const a=accounts.find(x=>x.id===b.dataset.account);if(!a)return;try{if(b.dataset.do==='toggle'){const active=a.active===false;await updateDoc(doc(db,paths.accounts,a.id),{active,updatedAt:serverTimestamp()});await updateDoc(doc(db,paths.roster,a.id),{active,updatedAt:serverTimestamp()});await logAction(active?'角色啟用':'角色停用',a.name,'管理員操作');}else{const used=new Set(accounts.map(x=>String(x.pin||'')));used.delete(String(a.pin||''));const pin=randomPin(used);await updateDoc(doc(db,paths.accounts,a.id),{pin,updatedAt:serverTimestamp()});await logAction('重設 PIN',a.name,'管理員操作',{newPin:pin});alert(`${a.name} 的新 PIN：${pin}`)}await loadAccounts();await loadAudit()}catch(err){alert('操作失敗：'+failText(err))}});
+
+    function renderMapCoordinates(){const q=$('#mapCoordFilter').value.trim().replace(/\s+/g,'').toLowerCase(),rows=mapCoordinates.filter(x=>x.coordinate.toLowerCase().includes(q));$('#mapCoordinateRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.coordinate)}</td><td>${esc(x.mineLevel)} 級</td><td>${x.territoryStatus==='occupied'?'已佔領':'未佔領'}</td><td>${x.redeemed?'已兌換':x.allocationStatus==='reserved'?'已保留':'未保留'}</td><td>${esc(x.note||'—')}</td><td><button class="btn secondary small" data-map-edit="${esc(x.id)}">編輯</button> <button class="btn secondary small" data-map-delete="${esc(x.id)}">刪除</button></td></tr>`).join(''):'<tr><td colspan="6">目前沒有符合的坐標。</td></tr>'}
+    async function loadMapCoordinates(){try{const [snap,locks]=await Promise.all([getDocs(collection(db,paths.mapCoordinates)),getDocs(collection(db,paths.coordinateLocks))]);const redeemed=new Set(locks.docs.map(d=>d.id));mapCoordinates=snap.docs.map(d=>({id:d.id,...d.data(),redeemed:redeemed.has(d.id)})).sort((a,b)=>a.coordinate.localeCompare(b.coordinate,'zh-Hant',{numeric:true}));renderMapCoordinates();msg($('#mapCoordinateStatus'),`已從 Firebase 載入 ${mapCoordinates.length} 個坐標。`,'success')}catch(e){msg($('#mapCoordinateStatus'),'讀取坐標清單失敗：'+failText(e),'error')}}
+    function resetMapForm(){mapEditId=null;$('#mapCoord').value='';$('#mapMineLevel').value='9';$('#mapTerritoryStatus').value='unoccupied';$('#mapAllocationStatus').value='available';$('#mapNote').value='';$('#saveMapCoordinate').textContent='新增坐標';$('#cancelMapEdit').hidden=true}
+    $('#mapCoordFilter').addEventListener('input',renderMapCoordinates);
+    $('#cancelMapEdit').addEventListener('click',resetMapForm);
+    $('#saveMapCoordinate').addEventListener('click',async()=>{const coordinate=$('#mapCoord').value.trim().replace(/\s+/g,'').replace(/[，]/g,','),mineLevel=Number($('#mapMineLevel').value),territoryStatus=$('#mapTerritoryStatus').value,allocationStatus=$('#mapAllocationStatus').value,note=$('#mapNote').value.trim();if(!coordinate||!/^[0-9]{1,4},[0-9]{1,4}$/.test(coordinate)||![9,10].includes(mineLevel)){msg($('#mapCoordinateStatus'),'請輸入有效坐標（例如 1100,33）並選擇銅礦等級。','error');return}const id=coordKey(coordinate),exists=mapCoordinates.some(x=>x.id===id);if((!mapEditId&&exists)||(mapEditId&&id!==mapEditId&&exists)){msg($('#mapCoordinateStatus'),'這個坐標已在清單中，請選擇另一個坐標。','error');return}const targetId=mapEditId||id;try{await setDoc(doc(db,paths.mapCoordinates,targetId),{coordinate,mineLevel,territoryStatus,allocationStatus,note,updatedAt:serverTimestamp(),updatedBy:currentUser.uid,...(!mapEditId?{createdAt:serverTimestamp(),createdBy:currentUser.uid}:{})},{merge:true});if(mapEditId&&id!==mapEditId)await deleteDoc(doc(db,paths.mapCoordinates,mapEditId));await logAction(mapEditId?'更新獎勵坐標':'新增獎勵坐標',coordinate,'管理員維護坐標清單',{mineLevel,territoryStatus,allocationStatus,note});resetMapForm();await Promise.all([loadMapCoordinates(),loadAudit()])}catch(e){msg($('#mapCoordinateStatus'),'儲存坐標失敗：'+failText(e),'error')}});
+    $('#mapCoordinateRows').addEventListener('click',async e=>{const edit=e.target.closest('[data-map-edit]'),del=e.target.closest('[data-map-delete]');if(edit){const x=mapCoordinates.find(r=>r.id===edit.dataset.mapEdit);if(!x)return;mapEditId=x.id;$('#mapCoord').value=x.coordinate;$('#mapMineLevel').value=String(x.mineLevel||9);$('#mapTerritoryStatus').value=x.territoryStatus||'unoccupied';$('#mapAllocationStatus').value=x.allocationStatus||'available';$('#mapNote').value=x.note||'';$('#saveMapCoordinate').textContent='儲存變更';$('#cancelMapEdit').hidden=false;$('#mapCoord').focus();return}if(del){const x=mapCoordinates.find(r=>r.id===del.dataset.mapDelete);if(!x||!confirm(`確定從清單刪除 ${x.coordinate}？兌換歷史不會刪除。`))return;try{await deleteDoc(doc(db,paths.mapCoordinates,x.id));await logAction('刪除獎勵坐標',x.coordinate,'管理員移除清單項目');await Promise.all([loadMapCoordinates(),loadAudit()])}catch(err){msg($('#mapCoordinateStatus'),'刪除失敗：'+failText(err),'error')}}});
 
     $('#addFine').addEventListener('click',async()=>{const id=$('#fineAccount').value,amount=Number($('#fineAmount').value),reason=$('#fineReason').value.trim();if(!id||!Number.isSafeInteger(amount)||amount<1||!reason){msg($('#fineStatus'),'請選角色、輸入正整數金額和原因。','error');return}try{const a=accounts.find(x=>x.id===id);await updateDoc(doc(db,paths.accounts,id),{fineOutstanding:Number(a.fineOutstanding||0)+amount,updatedAt:serverTimestamp()});await addDoc(collection(db,paths.fines),{accountId:id,accountName:a.name,amount,reason,adminUid:currentUser.uid,createdAt:serverTimestamp(),status:'open'});await logAction('新增罰款',a.name,reason,{amount});$('#fineAmount').value='';$('#fineReason').value='';msg($('#fineStatus'),`已為 ${a.name} 登記 ${fmt(amount)} 罰款。`,'success');await loadAccounts();await loadAudit()}catch(e){msg($('#fineStatus'),'登記失敗：'+failText(e),'error')}});
 
