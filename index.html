@@ -118,7 +118,7 @@
       </div>
     </header>
 
-    <div class="notice"><strong>兌換提醒</strong><span>請先選擇角色並輸入該帳號 PIN；兌換送出後以畫面確認訊息和歷史紀錄為準。</span></div>
+    <div class="notice"><strong>兌換提醒</strong><span>已從右上角登入角色時會自動使用該角色；尚未登入時才需選擇角色並輸入 PIN。兌換送出後以畫面確認訊息和歷史紀錄為準。</span></div>
 
     <nav class="nav" aria-label="主要導覽">
       <button class="active" data-page="home">首頁</button>
@@ -151,7 +151,6 @@
               <div class="rule"><span class="rule-check">✓</span><span id="seasonRuleText">本季門檻：9 級需 100,000 戰功／塊；10 級需 200,000 戰功／塊。兌換所需戰功會從本週可用戰功中累計扣算；已用戰功會另行記錄，CSV 原始戰功不變。每週最多兌換 2 個，可自行搭配等級；未使用額度不累積到下週。</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>每個坐標只能成功兌換一次；兌換完成後會留下可查詢的歷史紀錄。</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>官員會不定期抽查，請如實填寫正確的銅礦等級與坐標。本網站不會自動核對遊戲地圖，請依遊戲內實際的土地等級與坐標填寫；若被官員查獲造假，將沒收獎勵銅礦，並限制該帳號本賽季不可兌換。</span></div>
-              <div class="rule"><span class="rule-check">✓</span><span>其他盟友也可以搜索土地座標來核實其他盟友的兌換情況</span></div>
               <div class="rule"><span class="rule-check">✓</span><span>週日 11:55 更新最後一份資料；台灣時間 12:00 本週兌換截止。</span></div>
             </div>
           </section>
@@ -171,13 +170,16 @@
       </section>
 
       <section class="page" id="page-redeem">
-        <div class="eyebrow">Exchange</div><h1 class="page-title">兌換獎勵</h1><p class="page-intro">選取角色並輸入 PIN，再填寫獎勵等級與地圖坐標。</p>
+        <div class="eyebrow">Exchange</div><h1 class="page-title">兌換獎勵</h1><p class="page-intro">已登入角色會自動帶入；未登入時才需選擇角色並輸入 PIN，再填寫獎勵等級與地圖坐標。</p>
         <div class="two-col">
           <section class="panel">
             <div class="panel-head"><div><h2>兌換資料</h2><div class="panel-sub">同一坐標只能兌換一次</div></div></div>
-            <div class="field"><label for="redeemRoleSearch">選取角色（可搜尋）</label><div class="search-wrap"><input id="redeemRoleSearch" type="search" placeholder="輸入遊戲角色名稱"><div class="suggestions" id="redeemSuggestions"></div></div></div>
-            <div class="selected-account" id="redeemSelected"><strong id="redeemSelectedName">尚未選擇</strong><span id="redeemEligibilityText">選角色後輸入 PIN</span></div>
-            <div class="field"><label for="redeemPin">PIN（4 位數字）</label><input id="redeemPin" type="password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="選取角色後輸入 4 位 PIN"></div>
+            <div class="selected-account" id="redeemSessionRole" style="display:none"><strong id="redeemSessionName">—</strong><span>已登入；這次兌換會使用此角色。要換角色，請按右上角角色名稱切換。</span></div>
+            <div id="redeemGuestFields">
+              <div class="field"><label for="redeemRoleSearch">選取角色（可搜尋）</label><div class="search-wrap"><input id="redeemRoleSearch" type="search" placeholder="輸入遊戲角色名稱"><div class="suggestions" id="redeemSuggestions"></div></div></div>
+              <div class="selected-account" id="redeemSelected"><strong id="redeemSelectedName">尚未選擇</strong><span id="redeemEligibilityText">選角色後輸入 PIN</span></div>
+              <div class="field"><label for="redeemPin">PIN（4 位數字）</label><input id="redeemPin" type="password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="選取角色後輸入 4 位 PIN"></div>
+            </div>
             <div class="form-row">
               <div class="field"><label for="rewardLevel">銅礦等級／獎勵等級</label><select id="rewardLevel"><option value="">選擇等級</option><option value="9">9 級</option><option value="10">10 級</option></select></div>
               <div class="field"><label for="coordinateInput">地圖坐標（必須含逗號）</label><input id="coordinateInput" inputmode="text" pattern="[0-9]+,[0-9]+" title="請輸入 X,Y 格式，例如 1100,33" placeholder="例如：1100, 33"></div>
@@ -275,7 +277,7 @@
     $('#accountModal').addEventListener('click',e=>{if(e.target.id==='accountModal')$('#accountModal').classList.remove('show')});
     function suggest(input,box,onPick){const q=input.value.trim().toLocaleLowerCase();const matches=roster.filter(a=>a.name.toLocaleLowerCase().includes(q)).slice(0,30);box.replaceChildren();if(!matches.length){const d=document.createElement('div');d.className='suggestion';d.textContent='沒有符合的啟用角色';box.appendChild(d)}else for(const a of matches){const d=document.createElement('div');d.className='suggestion';d.textContent=a.name;d.addEventListener('click',()=>onPick(a));box.appendChild(d)}box.classList.add('show')}
     $('#roleSearch').addEventListener('input',()=>suggest($('#roleSearch'),$('#roleSuggestions'),async a=>{modalAccountId=a.id;$('#roleSearch').value=a.name;$('#roleSuggestions').classList.remove('show');$('#selectedAccountName').textContent=a.name;$('#selectedAccountInfo').textContent='正在載入該角色資料…';$('#selectedAccountBox').classList.add('show');try{const d=await fetchAccount(a.id);$('#selectedAccountInfo').textContent=`戰功 ${fmt(d.battleScore)} · 未繳罰款 ${fmt(d.fineOutstanding)}`}catch(e){$('#selectedAccountInfo').textContent='無法載入帳號資料：'+e.message}$('#accountPin').focus()}));
-    $('#redeemRoleSearch').addEventListener('input',()=>suggest($('#redeemRoleSearch'),$('#redeemSuggestions'),async a=>{redeemAccountId=a.id;$('#redeemRoleSearch').value=a.name;$('#redeemSuggestions').classList.remove('show');$('#redeemSelectedName').textContent=a.name;$('#redeemEligibilityText').textContent='請輸入此角色 PIN；本頁已驗證的角色可直接兌換';$('#redeemSelected').classList.add('show');try{const d=await fetchAccount(a.id);accounts.set(a.id,d);$('#redeemScoreState').textContent=fmt(d.battleScore);$('#redeemFineState').textContent=fmt(d.fineOutstanding);$('#redeemQuotaState').textContent=`剩餘 ${remaining(d)} 個`}catch(e){toast('無法載入角色資料：'+e.message)}}));
+    $('#redeemRoleSearch').addEventListener('input',()=>suggest($('#redeemRoleSearch'),$('#redeemSuggestions'),async a=>{redeemAccountId=a.id;$('#redeemRoleSearch').value=a.name;$('#redeemSuggestions').classList.remove('show');$('#redeemSelectedName').textContent=a.name;$('#redeemEligibilityText').textContent=sessionStorage.getItem('allianceRoleId')===a.id?'此角色已登入，可直接兌換':'請輸入此角色 PIN';$('#redeemSelected').classList.add('show');try{const d=await fetchAccount(a.id);accounts.set(a.id,d);$('#redeemScoreState').textContent=fmt(d.battleScore);$('#redeemFineState').textContent=fmt(d.fineOutstanding);$('#redeemQuotaState').textContent=`剩餘 ${remaining(d)} 個`}catch(e){toast('無法載入角色資料：'+e.message)}}));
     document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$$('.suggestions').forEach(x=>x.classList.remove('show'))});
     async function fetchAccount(id){const snap=await getDoc(accountRef(id));if(!snap.exists())throw Error('找不到角色');const a={id:snap.id,...snap.data()};accounts.set(id,a);return a}
     async function loadDirectory(){const snap=await getDocs(collection(db,paths.roster));roster=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));$('#syncLabel').textContent=`Firebase 已連線 · ${roster.length} 個啟用角色`;}
@@ -284,7 +286,8 @@
     function battleScoreCost(level){return Number(level)===9?Number(seasonRules.level9BattleScorePerTile):Number(seasonRules.level10BattleScorePerTile)}
     function isViolationBlocked(a){return a.violationBlocked===true&&(!a.violationSeasonId||a.violationSeasonId===seasonRules.seasonId)}
     async function verifyPin(id,pin){if(!id)return null;if(!validPin(pin))throw Error('PIN 必須是 4 位數字');const a=await fetchAccount(id);if(a.active===false)throw Error('此角色目前已停用，不能兌換');if(String(a.pin)!==String(pin))throw Error('PIN 不正確');return a}
-    function setCurrent(a){selectedAccount=a;sessionStorage.setItem('allianceRoleId',a.id);$('#openAccount').textContent=a.name.length>10?a.name.slice(0,9)+'…':a.name;renderDashboard();}
+    function renderRedeemIdentity(){const loggedIn=selectedAccount&&sessionStorage.getItem('allianceRoleId')===selectedAccount.id;$('#redeemGuestFields').style.display=loggedIn?'none':'';$('#redeemSessionRole').style.display=loggedIn?'':'none';if(loggedIn){redeemAccountId=selectedAccount.id;$('#redeemSessionName').textContent=selectedAccount.name;const a=accounts.get(selectedAccount.id)||selectedAccount;$('#redeemScoreState').textContent=fmt(a.battleScore);$('#redeemFineState').textContent=fmt(a.fineOutstanding);$('#redeemQuotaState').textContent=`剩餘 ${remaining(a)} 個`}}
+    function setCurrent(a){selectedAccount=a;sessionStorage.setItem('allianceRoleId',a.id);$('#openAccount').textContent=a.name.length>10?a.name.slice(0,9)+'…':a.name;renderDashboard();renderRedeemIdentity();}
     $('#verifyAccount').addEventListener('click',async()=>{try{const a=await verifyPin(modalAccountId,$('#accountPin').value.trim());if(!a)throw Error('請搜尋並選擇角色，然後輸入 PIN');setCurrent(a);$('#accountModal').classList.remove('show');$('#accountPin').value='';toast('登入成功：'+a.name)}catch(e){toast(e.message)}});
     for(const input of [$('#accountPin'),$('#redeemPin')])input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,4)});
     function renderDashboard(){if(!selectedAccount){$('#homeScore').textContent='—';$('#homeBattleScoreUsed').textContent='—';$('#homeFine').textContent='—';$('#profileEmpty').style.display='block';$('#profileData').style.display='none';$('#welcomeText').textContent='先選擇遊戲角色，查看該帳號本週資料。';return}const a=accounts.get(selectedAccount.id)||selectedAccount;selectedAccount=a;$('#homeScore').textContent=fmt(a.battleScore);$('#homeBattleScoreUsed').textContent=fmt(battleScoreUsed(a));$('#homeFine').textContent=fmt(a.fineOutstanding);$('#homeQuota').textContent=`剩餘 ${remaining(a)}／${seasonRules.weeklyTileLimit} 個`;$('#profileEmpty').style.display='none';$('#profileData').style.display='block';$('#welcomeText').textContent='目前角色：'+a.name+'。資料來自最近一次 CSV 匯入。';$('#profileName').textContent=a.name;$('#profileBattle').textContent=fmt(a.battleScore);$('#profileDonation').textContent=fmt(a.donationsTotal);$('#fineSummary').textContent=fmt(a.fineOutstanding);const blocked=isViolationBlocked(a),ok=a.active!==false&&!blocked&&Number(a.fineOutstanding||0)<=0&&remaining(a)>0&&!redemptionClosed();$('#profileEligibility').textContent=blocked?'違規不可兌換（本賽季）':a.active===false?'角色已停用':Number(a.fineOutstanding||0)>0?'尚有未繳罰款':redemptionClosed()?'本週兌換已截止':remaining(a)<=0?'本週兌換額度已用完':'可以兌換';$('#profileEligibility').style.color=ok?'#18866a':'#bd3f4b'}
