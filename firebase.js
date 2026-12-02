@@ -5,7 +5,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDLY-TloDqe9ig5ffK3mNwWCWTtrmi7R3U",
+  apiKey: "AIzaSyDLY-TloDqe9ig5ffK3mNvWCWTtrmi7R3U",
   authDomain: "gametool3.firebaseapp.com",
   projectId: "gametool3",
   storageBucket: "gametool3.firebasestorage.app",
